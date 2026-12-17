@@ -1,0 +1,28 @@
+.Xil/
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.gen/
+*.ip_user_files/
+**/run_vivado/project/
+build/
+*.jou
+*.log
+*.wdb
+*.vcd
+*.pb
+*.str
+.vs/
+__pycache__/
+*.pyc
+~$*
+Thumbs.db
+.DS_Store
+
+# Vivado-generated outputs beside the two IP configurations.
+# The XCI files are the inputs used to regenerate these outputs.
+/01_minicpu5/minicpu_env/soc_verify/rtl/xilinx_ip/clk_pll/*
+!/01_minicpu5/minicpu_env/soc_verify/rtl/xilinx_ip/clk_pll/clk_pll.xci
+/01_minicpu5/minicpu_env/soc_verify/rtl/xilinx_ip/inst_ram/*
+!/01_minicpu5/minicpu_env/soc_verify/rtl/xilinx_ip/inst_ram/inst_ram.xci
