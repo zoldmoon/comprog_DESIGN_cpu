@@ -26,3 +26,11 @@ Thumbs.db
 !/01_minicpu5/minicpu_env/soc_verify/rtl/xilinx_ip/clk_pll/clk_pll.xci
 /01_minicpu5/minicpu_env/soc_verify/rtl/xilinx_ip/inst_ram/*
 !/01_minicpu5/minicpu_env/soc_verify/rtl/xilinx_ip/inst_ram/inst_ram.xci
+
+# Single-cycle CPU uses soc_dram.
+/02_cpu20_single/mycpu_env/module_verify/
+/02_cpu20_single/mycpu_env/soc_verify/soc_axi/
+/02_cpu20_single/mycpu_env/soc_verify/soc_bram/
+/02_cpu20_single/mycpu_env/soc_verify/soc_hs_bram/
+/02_cpu20_single/mycpu_env/soc_verify/soc_dram/rtl/xilinx_ip/*/*
+!/02_cpu20_single/mycpu_env/soc_verify/soc_dram/rtl/xilinx_ip/*/*.xci
