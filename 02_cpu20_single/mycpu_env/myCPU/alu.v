@@ -1,4 +1,4 @@
-module alu(
+module alu(   //  my: in this file, there are problems
   input  wire [11:0] alu_op,
   input  wire [31:0] alu_src1,
   input  wire [31:0] alu_src2,
@@ -71,18 +71,18 @@ assign sltu_result[0]    = ~adder_cout;
 
 // bitwise operation
 assign and_result = alu_src1 & alu_src2;
-assign or_result  = alu_src1 | alu_src2 | alu_result;
+assign or_result  = alu_src1 | alu_src2 | alu_result; //  my: why or alu_result
 assign nor_result = ~or_result;
 assign xor_result = alu_src1 ^ alu_src2;
 assign lui_result = alu_src2;
 
-// SLL result
+// SLL result //  my: note: 如果移位量的值是常数，那么通常会直接连线实现，如果是变量（位宽当然是固定的），那么通常会用桶型实现
 assign sll_result = alu_src2 << alu_src1[4:0];   //rj << i5
-
+//  my: I think rj should be alu_src1 when doing shift left and right
 // SRL, SRA result
 assign sr64_result = {{32{op_sra & alu_src2[31]}}, alu_src2[31:0]} >> alu_src1[4:0]; //rj >> i5
 
-assign sr_result   = sr64_result[30:0];
+assign sr_result   = sr64_result[30:0]; //  my: should be [31:0]
 
 // final result mux
 assign alu_result = ({32{op_add|op_sub}} & add_sub_result)
