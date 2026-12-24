@@ -37,8 +37,11 @@ wire        gr_we;
 wire        mem_we;
 wire        src_reg_is_rd;
 wire [4: 0] dest;
+
 wire [31:0] rj_value;
 wire [31:0] rkd_value;
+wire        rj_eq_rd;
+
 wire [31:0] imm;
 wire [31:0] br_offs;
 wire [31:0] jirl_offs;
@@ -101,10 +104,10 @@ wire [31:0] alu_src2   ;
 wire [31:0] alu_result ;
 
 wire [31:0] mem_result;
-wire [31:0] ms_final_result;
+wire [31:0] final_result;
 
 
-assign seq_pc       = fs_pc + 3'h4;
+assign seq_pc = pc + 3'h4;
 assign nextpc       = br_taken ? br_target : seq_pc;
 
 always @(posedge clk) begin
@@ -207,7 +210,7 @@ assign src2_is_imm   = inst_slli_w |
 
 assign res_from_mem  = inst_ld_w;
 assign dst_is_r1     = inst_bl;
-assign gr_we         = ~inst_st_w & ~inst_beq & ~inst_bne & ~inst_b & ~inst_bl;
+assign gr_we         = ~inst_st_w & ~inst_beq & ~inst_bne & ~inst_b;
 assign mem_we        = inst_st_w;
 assign dest          = dst_is_r1 ? 5'd1 : rd;
 
@@ -233,35 +236,36 @@ assign br_taken = (   inst_beq  &&  rj_eq_rd
                    || inst_jirl
                    || inst_bl
                    || inst_b
-                  ) && ds_valid;
-assign br_target = (inst_beq || inst_bne || inst_bl || inst_b) ? (ds_pc + br_offs) :
-                                                   /*inst_jirl*/ (rj_value + jirl_offs);
+                  );
+
+assign br_target = (inst_beq || inst_bne || inst_bl || inst_b)
+                   ? (pc + br_offs)
+                   : (rj_value + jirl_offs);
 
 assign alu_src1 = src1_is_pc  ? pc[31:0] : rj_value;
 assign alu_src2 = src2_is_imm ? imm : rkd_value;
 
 alu u_alu(
     .alu_op     (alu_op    ),
-    .alu_src1   (alu_src2  ),
+    .alu_src1   (alu_src1  ),
     .alu_src2   (alu_src2  ),
     .alu_result (alu_result)
     );
 
-assign data_sram_en    = (rfrom_mem || mem_we) && valid;
-assign data_sram_we    = mem_we;
+assign data_sram_we    = mem_we && !reset;
 assign data_sram_addr  = alu_result;
 assign data_sram_wdata = rkd_value;
 
 assign mem_result   = data_sram_rdata;
 assign final_result = res_from_mem ? mem_result : alu_result;
 
-assign rf_we    = gr_we;
+assign rf_we    = gr_we && !reset;
 assign rf_waddr = dest;
 assign rf_wdata = final_result;
 
 // debug info generate
 assign debug_wb_pc       = pc;
-assign debug_wb_rf_wen   = {4{rf_we}};
+assign debug_wb_rf_we    = {4{rf_we}};
 assign debug_wb_rf_wnum  = dest;
 assign debug_wb_rf_wdata = final_result;
 
